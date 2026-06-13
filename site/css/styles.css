@@ -327,6 +327,7 @@ a:hover { text-decoration: underline; }
 .label.exercises { background: rgba(86,182,194,.16); color: #79d0db; }
 .label.mini   { background: rgba(255,123,71,.16); color: #ff9c6e; }
 .label.mistakes { background: rgba(248,81,73,.16); color: #ff8c87; }
+.label.resources { background: rgba(163,113,247,.18); color: #c9a7ff; }
 .field p { margin: 0; color: var(--text); font-size: 14.5px; }
 .field ul, .field ol { margin: 4px 0 0; padding-left: 22px; color: var(--text); font-size: 14.5px; }
 .field li { margin: 3px 0; }
@@ -410,6 +411,88 @@ pre.ascii {
   color: var(--text-dim);
 }
 .code-example-body .ce-use-cases li::marker { color: var(--green); }
+.code-example-head .ce-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.code-example-body .ce-intro {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.code-example-body .ce-section-label {
+  margin: 14px 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.code-example-body .ce-output {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  background: rgba(0,0,0,.35);
+  border: 1px dashed rgba(110,231,183,.35);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6ee787;
+  white-space: pre-wrap;
+}
+.code-example-body .ce-steps {
+  margin: 0 0 14px;
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.code-example-body .ce-steps li { margin: 6px 0; }
+.code-example-body .ce-steps li::marker { color: var(--accent); font-weight: 700; }
+
+/* ---------- External learning resources per topic ---------- */
+.learn-resources {
+  margin: 18px 0 4px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(163,113,247,.08), var(--bg-elev));
+  border: 1px solid rgba(163,113,247,.22);
+  border-radius: var(--radius);
+}
+.learn-resources .label.resources { margin-bottom: 10px; display: inline-block; }
+.lr-group-title {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.lr-group-title:first-of-type { margin-top: 4px; }
+.lr-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lr-list li { margin: 5px 0; }
+.lr-list a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text);
+  text-decoration: none;
+  line-height: 1.45;
+}
+.lr-list a:hover { color: var(--accent); }
+.lr-icon { flex-shrink: 0; font-size: 11px; opacity: .85; }
+.lr-source {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  margin-left: 4px;
+}
 
 .phase-code-showcase {
   background: var(--bg-card);

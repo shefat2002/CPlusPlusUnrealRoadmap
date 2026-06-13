@@ -160,6 +160,7 @@
       }
       case "ascii": return '<pre class="ascii">' + escapeHtml(b.code) + "</pre>";
       case "codeExample": return renderCodeExample(b);
+      case "learnResources": return renderLearnResources(b);
       case "table": return renderTable(b.head, b.rows);
       case "note": return '<div class="callout ' + (b.variant || "") + '">' + md(b.html) + "</div>";
       default: return "";
@@ -179,9 +180,23 @@
     const lang = !b.lang || b.lang === "cpp" ? "language-cpp"
       : b.lang === "text" ? "language-plaintext" : "language-" + b.lang;
     let h = '<div class="code-example">';
-    h += '<div class="code-example-head"><span class="label example">CODE EXAMPLE</span></div>';
-    h += "<pre><code class=\"" + lang + "\">" + escapeHtml(b.code) + "</code></pre>";
+    h += '<div class="code-example-head">';
+    if (b.title) h += "<h4 class=\"ce-title\">" + md(b.title) + "</h4>";
+    else h += '<span class="label example">CODE EXAMPLE</span>';
+    h += "</div>";
     h += '<div class="code-example-body">';
+    if (b.intro) h += '<p class="ce-intro">' + md(b.intro) + "</p>";
+    h += '<p class="ce-section-label">Example</p>';
+    h += "<pre><code class=\"" + lang + "\">" + escapeHtml(b.code) + "</code></pre>";
+    if (b.output) {
+      h += '<p class="ce-section-label">Example Output</p>';
+      h += '<pre class="ce-output">' + escapeHtml(b.output) + "</pre>";
+    }
+    if (b.steps && b.steps.length) {
+      h += '<p class="ce-section-label">How it works</p><ol class="ce-steps">';
+      b.steps.forEach((st) => { h += "<li>" + md(st) + "</li>"; });
+      h += "</ol>";
+    }
     if (b.explanation) h += '<p class="ce-explain"><strong>Explanation:</strong> ' + md(b.explanation) + "</p>";
     if (b.useCases && b.useCases.length) {
       h += '<p class="ce-use-title">Use cases</p><ul class="ce-use-cases">';
@@ -189,6 +204,33 @@
       h += "</ul>";
     }
     h += "</div></div>";
+    return h;
+  }
+  function renderLearnResources(b) {
+    const vids = b.videos || [];
+    const arts = b.articles || [];
+    if (!vids.length && !arts.length) return "";
+    let h = '<div class="learn-resources">';
+    h += '<span class="label resources">LEARN MORE</span>';
+    if (vids.length) {
+      h += '<p class="lr-group-title">Videos</p><ul class="lr-list">';
+      vids.forEach((r) => {
+        h += '<li><a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener">' +
+          '<span class="lr-icon lr-video">▶</span>' + md(r.title) +
+          (r.source ? ' <span class="lr-source">' + escapeHtml(r.source) + "</span>" : "") + "</a></li>";
+      });
+      h += "</ul>";
+    }
+    if (arts.length) {
+      h += '<p class="lr-group-title">Articles &amp; Tutorials</p><ul class="lr-list">';
+      arts.forEach((r) => {
+        h += '<li><a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener">' +
+          '<span class="lr-icon lr-article">❏</span>' + md(r.title) +
+          (r.source ? ' <span class="lr-source">' + escapeHtml(r.source) + "</span>" : "") + "</a></li>";
+      });
+      h += "</ul>";
+    }
+    h += "</div>";
     return h;
   }
   function renderPhaseShowcase(ex, phaseId) {
@@ -200,7 +242,35 @@
     return h;
   }
   function codeExampleBlock(ex) {
-    return { kind: "codeExample", lang: ex.lang || "cpp", code: ex.code, explanation: ex.explanation, useCases: ex.useCases || [] };
+    return {
+      kind: "codeExample",
+      lang: ex.lang || "cpp",
+      title: ex.title || "",
+      intro: ex.intro || "",
+      code: ex.code,
+      output: ex.output || "",
+      steps: ex.steps || [],
+      explanation: ex.explanation,
+      useCases: ex.useCases || [],
+    };
+  }
+  function learnResourcesBlock(res) {
+    return { kind: "learnResources", videos: res.videos || [], articles: res.articles || [] };
+  }
+  function mergeLearningResources() {
+    const LR = window.LEARNING_RESOURCES;
+    if (!LR) return;
+    R.phases.forEach((p) => {
+      const pmap = LR[p.page];
+      if (!pmap) return;
+      p.topics.forEach((t) => {
+        const res = pmap[t.num];
+        if (!res) return;
+        const block = learnResourcesBlock(res);
+        const idx = t.blocks.findIndex((b) => b.kind === "field" && b.label === "MISTAKES");
+        t.blocks.splice(idx >= 0 ? idx + 1 : t.blocks.length, 0, block);
+      });
+    });
   }
   function mergeCodeExamples() {
     const CE = window.CODE_EXAMPLES;
@@ -305,7 +375,7 @@
       '<div class="ov-actions"><button class="btn" id="resetProgress">Reset progress</button></div></div>';
 
     // how to read
-    h += '<div class="callout key"><strong>How to read this roadmap.</strong> Each <em>phase</em> is a block of capability; each <em>topic</em> explains WHAT it is, WHY it exists, how it links to UNREAL and to professional SWE, plus examples, exercises, mini-projects and common mistakes. Do not skip Phases 1–4 because you "already make games in Blueprint" — Blueprint hides exactly the things (memory, types, pointers, lifetime) that make you weak.</div>';
+    h += '<div class="callout key"><strong>How to read this roadmap.</strong> Each <em>phase</em> is a block of capability; each <em>topic</em> explains WHAT it is, WHY it exists, how it links to UNREAL and to professional SWE, plus tutorial-style code examples (with output and step-by-step breakdown), exercises, mini-projects, common mistakes, and <strong>Learn More</strong> links to videos and articles. Do not skip Phases 1–4 because you "already make games in Blueprint" — Blueprint hides exactly the things (memory, types, pointers, lifetime) that make you weak.</div>';
 
     // phase cards
     h += '<h2 class="section-title">The 10 Phases</h2><div class="grid cards">';
@@ -420,8 +490,11 @@
     R.phases.forEach((p) => {
       p.topics.forEach((t) => {
         const text = (t.blocks || []).map((b) =>
-          plain(b.text || b.html || b.code || b.explanation || "") + " " +
+          plain(b.text || b.html || b.code || b.explanation || b.title || b.intro || b.output || "") + " " +
           (b.useCases || []).map(plain).join(" ") + " " +
+          (b.steps || []).map(plain).join(" ") + " " +
+          (b.videos || []).map((r) => plain(r.title + " " + r.source)).join(" ") + " " +
+          (b.articles || []).map((r) => plain(r.title + " " + r.source)).join(" ") + " " +
           (b.list || b.ol || b.items || []).map(plain).join(" ")
         ).join(" ");
         idx.push({
@@ -607,6 +680,7 @@
   /* ---------- boot ---------- */
   function boot() {
     mergeCodeExamples();
+    mergeLearningResources();
     buildChrome();
     if (PAGE === "index") renderIndex();
     else if (PAGE === "schedules") renderSchedules();

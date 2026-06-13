@@ -1,7 +1,32 @@
 /* Code examples merged into topics at runtime. Keys match topic `num` in data.js */
-const CE = (code, explanation, useCases, lang) => ({
-  code, explanation, useCases: Array.isArray(useCases) ? useCases : [useCases], lang: lang || "cpp"
-});
+/* Tutorial-style shape (W3Schools / GFG / TutorialsPoint): title, intro, code, output, steps, explanation, useCases */
+const CE = (codeOrOpts, explanation, useCases, lang) => {
+  if (codeOrOpts && typeof codeOrOpts === "object" && !Array.isArray(codeOrOpts)) {
+    const o = codeOrOpts;
+    return {
+      title: o.title || "",
+      intro: o.intro || "",
+      code: o.code || "",
+      output: o.output || "",
+      steps: o.steps || [],
+      explanation: o.explanation || "",
+      useCases: Array.isArray(o.useCases) ? o.useCases : o.useCases ? [o.useCases] : [],
+      lang: o.lang || "cpp",
+    };
+  }
+  return {
+    title: "",
+    intro: "",
+    code: codeOrOpts,
+    output: "",
+    steps: [],
+    explanation: explanation || "",
+    useCases: Array.isArray(useCases) ? useCases : useCases ? [useCases] : [],
+    lang: lang || "cpp",
+  };
+};
+
+window.CE = CE;
 
 const CODE_EXAMPLES = {
   "phase-1": {
